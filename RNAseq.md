@@ -180,6 +180,8 @@ You will need a reference genome (.fa) for your species of interest and the corr
 
 - Probably the two most common sources are [Ensembl](https://useast.ensembl.org/index.html) and [UCSC](https://hgdownload.soe.ucsc.edu/downloads.html). Others include [1000 Genomes](https://www.internationalgenome.org/) and [NCBI Reference](https://www.ncbi.nlm.nih.gov/data-hub/genome/). NCBI is rarely used directly.
 
+Ensembl is probably the easiest to use with this pipeline.
+
 You will need an index for the reference genome as well. HISAT2 provides pre-built indexes for some species and reference versions. HISAT2 can also generate an index, but this typically requires at least 160 GB of RAM.
 
 # Manually build index with HISAT2
