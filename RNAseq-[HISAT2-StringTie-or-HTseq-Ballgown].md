@@ -1,20 +1,74 @@
 # Overall Flow of the Pipeline
 
-1. Ensure that all necessary software is installed and working, described below.
-2. Obtain the necessary reference genome (.fa) and corresponding annotations (.gtf) file, described above.
-3. 
+In general, this pipeline follows the flow of HISAT2 (alignment) > StringTie (normalized counts) or HTseq (raw counts) > Ballgown (differential expression).
 
-# Reference Genome and Annotations
+More detailed descriptions for each step can be found in their designated sections. The descriptions will be higher level, refer to the pipeline for a fully detailed view of running each step.
 
-You will need a reference genome (.fa) for your species of interest and the corresponding annotations file (.gtf). These **MUST** be from the **same source** and correspond with the **same version** of reference genome in order to work properly. I.e., GRCm38.102 reference genome must also have an annotation file built for GRCm38.102, and these should be obtained from the same source.
+### 1.) [Software installation and environment setup](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#list-of-programs)
 
-- Probably the two most common sources are [Ensembl](https://useast.ensembl.org/index.html) and [UCSC](https://hgdownload.soe.ucsc.edu/downloads.html). Others include [1000 Genomes](https://www.internationalgenome.org/) and [NCBI Reference](https://www.ncbi.nlm.nih.gov/data-hub/genome/). NCBI is rarely used directly.
+Ensure that all necessary software is installed and working. Not all listed software will be necessary.
 
-You will need an index for the reference genome as well. HISAT2 provides pre-built indexes for some species and reference versions. HISAT2 can also generate an index, but this typically requires at least 160 GB of RAM.
+### 2.) [Reference genome, annotations, indexes](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#reference-genome-and-annotations)
+
+Obtain the necessary reference genome (.fa) and corresponding annotations (.gtf) file, described below. You will also need an index file, either pre-built or done yourself.
+
+### 3.) [Creating index with HISAT2](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#manually-build-index-with-hisat2)
+
+If there are no pre-built indexes available for your reference genome, or you wish to built it yourself for whatever reason, that can be done.
+
+### 4.) [Check strandedness](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#check-strandedness)
+
+Provides an empirical verification step of the strandedness of your reads.
+
+### 5.) [Pre-alignment QC](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#pre-alignment-qc)
+
+Run fastqc and multiqc to assess quality of raw reads prior to alignment.
+
+### 6.) [Remove adapters and trim](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#remove-adapters-and-trim)
+
+If necessary, trim adapters and a length ```n``` of bases from the beginning of the read.
+
+### 7.) [Alignment with HISAT2](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#alignment-with-hisat2)
+
+Use HISAT2 to perform full (non-pseudo) alignment of the reads to your selected reference genome. Index is needed for this step.
+
+### 8.) [Integrative Genomics Viewer (IGV)](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#integrative-genomics-viewer-igv)
+
+This step is optional, but useful for visualizing how all the reads align.
+
+### 9.) [BAM read counting](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#bam-read-counting)
+
+I'm not yet sure how useful or necessary this step is. All it really seems to tell you is the base distribution, so GC%.
+
+### 10.) [Post-alignment QC](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#post-alignment-qc)
+
+The same steps as the pre-alignment QC repeated after alignment.
+
+### 11.) [Expression analysis](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#expression-analysis)
+
+This step with either generate normalized counts with StringTie or raw counts with HTseq.
+
+### 12.) [Differential expression (DE)](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#differential-expression)
+
+At the moment, the pipeline primarily uses Ballgown. But edgeR, DESeq2, limma and probably others can be used as well.
+
+Starting at this step, it appears iDEP covers what comes next. 
+
+### 13.) [DE visualization](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#de-visualization)
+
+This step also currently assumes Ballgown usage. But edgeR might be better ultimately.
+
+### 14.) [Batch correction](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#batch-correction)
+
+This step might be better placed before DE or even expression analysis, not sure yet. Need to refine this section of the pipeline as well.
+
+### 15.) [Pathway analysis](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#pathway-analysis)
+
+Done using GAGE currently.
 
 # List of Programs
 
-This is meant to be a mostly exhaustive list of the software used in this pipeline, in no specific order. You can refer to [here](https://rnabio.org/module-00-setup/0000/10/01/Installation/) for some additional info. Some of these programs can be installed through your pacakge manager, depending on what distro you're using. Others you will either need to download a pre-compiled binary and execute yourself or build from source.
+This is meant to be an exhaustive list of the software that can be used in this pipeline, in no specific order. You can refer to [here](https://rnabio.org/module-00-setup/0000/10/01/Installation/) for some additional info. Some of these programs can be installed through your pacakge manager, depending on what distro you're using. Others you will either need to download a pre-compiled binary and execute yourself or build from source.
 
 ### Running programs
 
@@ -119,3 +173,37 @@ replacing ```X.XX``` with the current version of Bioconductor.
 ```
 devtools::install_github("pachterlab/sleuth")
 ```
+
+# Reference Genome and Annotations
+
+You will need a reference genome (.fa) for your species of interest and the corresponding annotations file (.gtf). These **MUST** be from the **same source** and correspond with the **same version** of reference genome in order to work properly. I.e., GRCm38.102 reference genome must also have an annotation file built for GRCm38.102, and these should be obtained from the same source.
+
+- Probably the two most common sources are [Ensembl](https://useast.ensembl.org/index.html) and [UCSC](https://hgdownload.soe.ucsc.edu/downloads.html). Others include [1000 Genomes](https://www.internationalgenome.org/) and [NCBI Reference](https://www.ncbi.nlm.nih.gov/data-hub/genome/). NCBI is rarely used directly.
+
+You will need an index for the reference genome as well. HISAT2 provides pre-built indexes for some species and reference versions. HISAT2 can also generate an index, but this typically requires at least 160 GB of RAM.
+
+# Manually build index with HISAT2
+
+# Check strandedness
+
+# Pre-alignment QC
+
+# Remove adapters and trim
+
+# Alignment with HISAT2
+
+# Integrative Genomics Viewer (IGV)
+
+# BAM read counting
+
+# Post-alignment QC
+
+# Expression analysis
+
+# Differential expression
+
+# DE visualization
+
+# Batch correction
+
+# Pathway analysis
