@@ -1,4 +1,18 @@
-# List of programs
+# Overall Flow of the Pipeline
+
+1. Ensure that all necessary software is installed and working, described below.
+2. Obtain the necessary reference genome (.fa) and corresponding annotations (.gtf) file, described above.
+3. 
+
+# Reference Genome and Annotations
+
+You will need a reference genome (.fa) for your species of interest and the corresponding annotations file (.gtf). These **MUST** be from the **same source** and correspond with the **same version** of reference genome in order to work properly. I.e., GRCm38.102 reference genome must also have an annotation file built for GRCm38.102, and these should be obtained from the same source.
+
+- Probably the two most common sources are [Ensembl](https://useast.ensembl.org/index.html) and [UCSC](https://hgdownload.soe.ucsc.edu/downloads.html). Others include [1000 Genomes](https://www.internationalgenome.org/) and [NCBI Reference](https://www.ncbi.nlm.nih.gov/data-hub/genome/). NCBI is rarely used directly.
+
+You will need an index for the reference genome as well. HISAT2 provides pre-built indexes for some species and reference versions. HISAT2 can also generate an index, but this typically requires at least 160 GB of RAM.
+
+# List of Programs
 
 This is meant to be a mostly exhaustive list of the software used in this pipeline, in no specific order. You can refer to [here](https://rnabio.org/module-00-setup/0000/10/01/Installation/) for some additional info. Some of these programs can be installed through your pacakge manager, depending on what distro you're using. Others you will either need to download a pre-compiled binary and execute yourself or build from source.
 
