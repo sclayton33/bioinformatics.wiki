@@ -4,65 +4,65 @@ In general, this pipeline follows the flow of HISAT2 (alignment) > StringTie (no
 
 More detailed descriptions for each step can be found in their designated sections. The descriptions will be higher level, refer to the pipeline for a fully detailed view of running each step.
 
-### 1.) [Software installation and environment setup](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#list-of-programs)
+### 1.) [Software installation and environment setup](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#list-of-programs)
 
 Ensure that all necessary software is installed and working. Not all listed software will be necessary.
 
-### 2.) [Reference genome, annotations, indexes](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#reference-genome-and-annotations)
+### 2.) [Reference genome, annotations, indexes](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#reference-genome-and-annotations)
 
 Obtain the necessary reference genome (.fa) and corresponding annotations (.gtf) file, described below. You will also need an index file, either pre-built or done yourself.
 
-### 3.) [Creating index with HISAT2](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#manually-build-index-with-hisat2)
+### 3.) [Creating index with HISAT2](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#manually-build-index-with-hisat2)
 
 If there are no pre-built indexes available for your reference genome, or you wish to built it yourself for whatever reason, that can be done.
 
-### 4.) [Check strandedness](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#check-strandedness)
+### 4.) [Check strandedness](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#check-strandedness)
 
 Provides an empirical verification step of the strandedness of your reads.
 
-### 5.) [Pre-alignment QC](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#pre-alignment-qc)
+### 5.) [Pre-alignment QC](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#pre-alignment-qc)
 
 Run fastqc and multiqc to assess quality of raw reads prior to alignment.
 
-### 6.) [Remove adapters and trim](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#remove-adapters-and-trim)
+### 6.) [Remove adapters and trim](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#remove-adapters-and-trim)
 
 If necessary, trim adapters and a length ```n``` of bases from the beginning of the read.
 
-### 7.) [Alignment with HISAT2](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#alignment-with-hisat2)
+### 7.) [Alignment with HISAT2](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#alignment-with-hisat2)
 
 Use HISAT2 to perform full (non-pseudo) alignment of the reads to your selected reference genome. Index is needed for this step.
 
-### 8.) [Integrative Genomics Viewer (IGV)](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#integrative-genomics-viewer-igv)
+### 8.) [Integrative Genomics Viewer (IGV)](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#integrative-genomics-viewer-igv)
 
 This step is optional, but useful for visualizing how all the reads align.
 
-### 9.) [BAM read counting](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#bam-read-counting)
+### 9.) [BAM read counting](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#bam-read-counting)
 
 I'm not yet sure how useful or necessary this step is. All it really seems to tell you is the base distribution, so GC%.
 
-### 10.) [Post-alignment QC](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#post-alignment-qc)
+### 10.) [Post-alignment QC](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#post-alignment-qc)
 
 The same steps as the pre-alignment QC repeated after alignment.
 
-### 11.) [Expression analysis](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#expression-analysis)
+### 11.) [Expression analysis](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#expression-analysis)
 
 This step with either generate normalized counts with StringTie or raw counts with HTseq.
 
-### 12.) [Differential expression (DE)](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#differential-expression)
+### 12.) [Differential expression (DE)](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#differential-expression)
 
 At the moment, the pipeline primarily uses Ballgown. But edgeR, DESeq2, limma and probably others can be used as well.
 
 Starting at this step, it appears iDEP covers what comes next. 
 
-### 13.) [DE visualization](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#de-visualization)
+### 13.) [DE visualization](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#de-visualization)
 
 This step also currently assumes Ballgown usage. But edgeR might be better ultimately.
 
-### 14.) [Batch correction](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#batch-correction)
+### 14.) [Batch correction](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#batch-correction)
 
 This step might be better placed before DE or even expression analysis, not sure yet. Need to refine this section of the pipeline as well.
 
-### 15.) [Pathway analysis](https://github.com/sclayton33/bioinformatics/wiki/RNAseq#pathway-analysis)
+### 15.) [Pathway analysis](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#pathway-analysis)
 
 Done using GAGE currently.
 
