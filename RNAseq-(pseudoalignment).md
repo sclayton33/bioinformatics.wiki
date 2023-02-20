@@ -1,6 +1,6 @@
 # Overall Flow of the Pipeline
 
-In general, this pipeline follows the flow of HISAT2 (alignment) > StringTie (normalized counts) or HTseq (raw counts) > Ballgown (differential expression).
+In general, this pipeline follows the flow of Salmon (pseudoalignment) > tximport (prep transcript quantification for DE) > DESeq2 (differential expression).
 
 More detailed descriptions for each step can be found in their designated sections. The descriptions will be higher level, refer to the pipeline for a fully detailed view of running each step.
 
