@@ -132,6 +132,9 @@ It is best practice to make note of the specific versions you use in the pipelin
     - [Github](https://github.com/quinlan-lab/STRling)
 - [freebayes](https://github.com/freebayes/freebayes)
 - [IGV](https://igv.org/)
+- [Salmon](https://github.com/COMBINE-lab/salmon)
+    - [docs](https://salmon.readthedocs.io/en/latest/salmon.html)
+
 
 ### R libraries
 
@@ -166,6 +169,7 @@ replacing ```X.XX``` with the current version of Bioconductor.
 - [biomaRt](https://bioconductor.org/packages/release/bioc/html/biomaRt.html)
 - [sva](https://www.bioconductor.org/packages/release/bioc/html/sva.html)
 - [GAGE](https://bioconductor.org/packages/release/bioc/html/gage.html)
+- [DESeq2](https://master.bioconductor.org/packages/release/bioc/html/DESeq2.html)
 
 ### Sleuth (R lib from source)
 
