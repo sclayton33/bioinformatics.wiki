@@ -56,7 +56,7 @@ Starting at this step, it appears iDEP covers what comes next.
 
 ### 13.) [DE visualization](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#de-visualization)
 
-This step also currently assumes Ballgown usage. But edgeR might be better ultimately.
+This step also currently assumes Ballgown usage. But edgeR or another package might be better ultimately.
 
 ### 14.) [Batch correction](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#batch-correction)
 
