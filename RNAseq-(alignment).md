@@ -231,9 +231,124 @@ hisat2-build -p 24 --ss ~/bioinformatics/reference_genomes/GRCm38/splicesites.ts
 
 # Check strandedness
 
+This step is not required and you should already know the strandedness of your data. But due to differences in usage of RNA-seq library construction kits, it is highly recommended to empirically verify strandedness using the below method.
+
+### Preparing files
+
+If this section has already been done, you can skip it. 
+
+Convert the reference annotations .gtf to .genePred. 
+
+Change to location of gtfToGenePred, ```cd /home/user/bioinformatics/gtfToGenePred```. Provide the location of the gtf file and name the .genePred file the same as the .gtf.
+
+```
+./gtfToGenePred /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.genePred
+```
+
+Convert .genePred to .bed12.
+
+Change to location of genePredToBed, ```cd /home/user/bioinformatics/genePredToBed```. Provide the location of the .genePred file and name the .bed12 file the same.
+
+```
+./genePredToBed /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.genePred /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.bed12
+```
+
+Use bedtools to create fasta index from .gtf annotations file.
+
+- ```-fi``` Path to reference genome fasta .fa file.
+- ```-bed``` Path to .bed12 file.
+- ```-s```
+- ```-split```
+- ```-name```
+- ```-fo``` Fasta output file. Name as ```reference_genome.transcripts.fa```.
+
+```
+bedtools getfasta -fi /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.fa -bed /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.bed12 -s -split -name -fo /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.transcripts.fa
+```
+
+Clean up the header lines of the transcript file. Change file paths accordingly.
+
+```
+cat /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.transcripts.fa | perl -ne 'if($_ =~/^\>\S+\:\:(ERCC\-\d+)\:.*/){print ">$1\n"}elsif ($_ =~/^\>(\S+)\:\:.*/){print ">$1\n"}else{print $_}' > /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.transcripts.clean.fa
+```
+
+Add in transcript_id field to .gtf file. Change file paths accordingly.
+
+```
+awk '{ if ($0 ~ "transcript_id") print $0; else print $0" transcript_id \"\";"; }' /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf > /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102_tidy.gtf
+```
+
+### Determine the strandedness
+
+Activate the environment where ```check_strandedness``` is installed.
+
+```
+conda activate bioinformatics
+```
+
+Change to project directory.
+
+```
+cd /home/user/bioinformatics/Project
+```
+
+Run the check_strandedness command.
+
+- ```--gtf``` Path to the tidy .gtf file.
+- ```--transcripts``` Path to the cleaned transcripts reference genome .fa file.
+- ```--reads_1``` Path to read 1.
+- ```--reads_2``` Path to read 2.
+
+```
+check_strandedness --gtf /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102_tidy.gtf --transcripts /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.transcripts.clean.fa --reads_1 /home/user/bioinformatics/PyMT_Paper_2023/Pistilli_P11B_FC1_S1_L001_R1_001.fastq.gz --reads_2 /home/user/bioinformatics/PyMT_Paper_2023/Pistilli_P11B_FC1_S1_L001_R2_001.fastq.gz
+```
+
+The output will be in the terminal. It should say what the strandedness likely is on the last line, something like ```Data is likely RF/fr-firststrand```. This is the strandedness and you will need it to set other strand settings accordingly in downstream programs. More info on strandedness can be found [here](https://rnabio.org/module-09-appendix/0009/12/01/StrandSettings/).
+
 # Pre-alignment QC
 
+It is best practice to run some quality checking (QC) before you even start processing the reads data.
+
+### Fastqc
+
+Change to project directory, which is where the raw reads in .fastq format should be.
+
+```
+cd /home/user/bioinformatics/Project
+```
+
+Run the fastqc command on all .fastq.gz files in the directory. It will output an HTML file for each read in the same directory that contains a full report of the quality measures. You can [BLAST](https://blast.ncbi.nlm.nih.gov/Blast.cgi) the over-represented sequences to try determining a source organism.
+
+-```-t``` Number of threads to use.
+
+
+```
+fastqc -t 24 *.fastq.qz
+```
+
+### multiQC
+
+In the same directory where the raw fastq files and fastqc reports are, run multiqc. The ```.``` is needed, is tell the program to look in the current directory.
+
+```
+multiqc .
+```
+
+Move all the fastq reports to their own folder so they don't pollute the main project folder.
+
+```
+mkdir fastqc && mv *fastqc* fastqc
+```
+
+I also have a bash script written for this that automates the process and adds timestamps, ```pre-alignment_QC.sh```. It is better to just use that instead. Change the "user defined" options in the file.
+
 # Remove adapters and trim
+
+### Download .fa files with adapter sequences for your platform.
+
+The file you need will vary, but Illumina is a common one.
+
+
 
 # Alignment with HISAT2
 
@@ -259,7 +374,7 @@ Explanation of flags used. [Relevant docs](https://htseq.readthedocs.io/en/maste
 - ```--minaqual, -a <minaqual>``` Skip reads with alignment quality of less than the given value. Default is 10. The MAPQ value present in column 5 depends on the alignment software used. For now, I am using 1 as it is what RNAbio.org uses with HISAT2 as the aligner.
 - ```--type``` Specifies the feature type (3rd column in GFF file) to be used. (default, suitable for RNA-Seq and Ensembl GTF files: exon)
 - ```--idattr``` The feature ID used to identify the counts in the output table. The default, suitable for RNA-SEq and Ensembl GTF files, is gene_id.
-- ```-n``` Number of threads to use. Each file uses 1 thread. Use as many as you can spare.
+- ```-n``` Number of threads to use. Each file uses 1 thread. Probably won't help in this case as only 1 file is passed in each command.
 
 Example command:
 ```
