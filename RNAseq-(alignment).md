@@ -367,6 +367,7 @@ The raw counts can be generated using HTSeq-count using either the SAM or BAM fi
 
 Explanation of flags used. [Relevant docs](https://htseq.readthedocs.io/en/master/htseqcount.html)
 
+- ```–format``` specify the input file format one of BAM or SAM. Since we have BAM format files, select ‘bam’ for this option.
 - ```--order``` Define expected sort order of the input file. We set this to ```pos``` since we are using a position sorted BAM file.
 - ```--mode``` How to deal with reads that overlap more than one feature. There are 3 options, ```union```, ```intersection-strict```, and ```intersection-nonempty```. The docs and others ([1](https://wikis.utexas.edu/display/bioiteam/Gene+Counting)) recommend using union, but the RNAbio.org site and [here](https://www.biostars.org/p/313712/) recommends using intersection-strict.
 - ```stranded``` Specify the type of strand. Options are no/yes/reverse. Paired-end dUTP sequencing method will be reverse. Refer [here](https://rnabio.org/module-09-appendix/0009/12/01/StrandSettings/) for a table that outlines strand settings for many programs.
@@ -377,7 +378,7 @@ Explanation of flags used. [Relevant docs](https://htseq.readthedocs.io/en/maste
 
 Example command:
 ```
-htseq-count -n 24 --order pos --mode intersection-strict --stranded no --minaqual 1 --type exon --idattr gene_id /home/user/bioinformatics/BP_PRJNA496042/alignments/Control_1.bam /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf > /home/user/bioinformatics/BP_PRJNA496042/alignments/expression/htseq_counts/Control_1_gene.tsv
+htseq-count --format bam --order pos --mode intersection-strict --stranded reverse --minaqual 1 --type exon --idattr gene_id /home/user/bioinformatics/BP_PRJNA496042/alignments/Control_1.bam /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf > /home/user/bioinformatics/BP_PRJNA496042/alignments/expression/htseq_counts/Control_1_gene.tsv
 ```
 
 There seems to be a fair amount of inconsistency around how different aligners (this pipeline uses HISAT2 currently) actually generate the MAPQ values for each alignment. This is an important consideration for this step because setting the ```--minaqual``` flag to a value that is too strict or lenient can lead to improper interpretation of results. 
