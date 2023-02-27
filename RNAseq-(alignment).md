@@ -319,8 +319,7 @@ cd /home/user/bioinformatics/Project
 
 Run the fastqc command on all .fastq.gz files in the directory. It will output an HTML file for each read in the same directory that contains a full report of the quality measures. You can [BLAST](https://blast.ncbi.nlm.nih.gov/Blast.cgi) the over-represented sequences to try determining a source organism.
 
--```-t``` Number of threads to use.
-
+- ```-t``` Number of threads to use.
 
 ```
 fastqc -t 24 *.fastq.qz
