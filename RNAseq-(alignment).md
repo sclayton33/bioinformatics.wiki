@@ -367,7 +367,7 @@ The raw counts can be generated using HTSeq-count using either the SAM or BAM fi
 
 Explanation of flags used. [Relevant docs](https://htseq.readthedocs.io/en/master/htseqcount.html)
 
-- ```–format``` specify the input file format one of BAM or SAM. Since we have BAM format files, select ‘bam’ for this option.
+- ```--format``` specify the input file format one of BAM or SAM. Since we have BAM format files, select ‘bam’ for this option.
 - ```--order``` Define expected sort order of the input file. We set this to ```pos``` since we are using a position sorted BAM file.
 - ```--mode``` How to deal with reads that overlap more than one feature. There are 3 options, ```union```, ```intersection-strict```, and ```intersection-nonempty```. The docs and others ([1](https://wikis.utexas.edu/display/bioiteam/Gene+Counting)) recommend using union, but the RNAbio.org site and [here](https://www.biostars.org/p/313712/) recommends using intersection-strict.
 - ```stranded``` Specify the type of strand. Options are no/yes/reverse. Paired-end dUTP sequencing method will be reverse. Refer [here](https://rnabio.org/module-09-appendix/0009/12/01/StrandSettings/) for a table that outlines strand settings for many programs.
