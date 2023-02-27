@@ -194,6 +194,41 @@ You will need an index for the reference genome as well. HISAT2 provides pre-bui
 
 # Manually build index with HISAT2
 
+**WARNING** This step will use a lot of RAM and will fail if you have less than 160 GB. 
+
+It is much easier and faster, if possible, to download a pre-built index provided by the HISAT2 devs at [their website](https://daehwankimlab.github.io/hisat2/download/). However, not all reference genomes have a pre-built index available. In that case, you will need to make one yourself. If you don't have enough RAM available in your current computer, you can use an instance in GCP, AWS, Digital Ocean, etc.
+
+It is recommended to have the HISAT2 repo cloned locally for the building. You will need two Python files from the repo, ```hisat2_extract_splice_sites.py``` and ```hisat2_extract_exons.py```. You will also need to know the location of your reference genome .fa file and .gtf annotations file. 
+
+First, change to the HISAT2 directory. Alternatively, point to the full path in the command.
+
+```
+cd /home/user/bioinformatics/hisat2
+```
+
+Extract splice sites from the reference annotations.
+
+```
+./hisat2_extract_splice_sites.py ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf > ~/bioinformatics/reference_genomes/GRCm38/splicesites.tsv
+```
+
+Extract exons from the reference annotations.
+
+```
+./hisat2_extract_exons.py ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf > ~/bioinformatics/reference_genomes/GRCm38/exons.tsv
+```
+
+Use the ```exons.tsv``` and ```splicesites.tsv``` to build the HISAT2 index files.
+
+- ```-p``` Number of threads to use.
+- ```--ss``` Path to the splicesites.tsv file.
+- ```--exon``` Path to the exons.tsv file.
+- The output in the last section of the command should be the same name as the reference genome minus the .fa. HISAT2 will add .X.ht2 as a suffix, the ```X``` being a number.
+
+```
+hisat2-build -p 24 --ss ~/bioinformatics/reference_genomes/GRCm38/splicesites.tsv --exon ~/bioinformatics/reference_genomes/GRCm38/exons.tsv ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.fa ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly
+```
+
 # Check strandedness
 
 # Pre-alignment QC
@@ -224,13 +259,14 @@ Explanation of flags used. [Relevant docs](https://htseq.readthedocs.io/en/maste
 - ```--minaqual, -a <minaqual>``` Skip reads with alignment quality of less than the given value. Default is 10. The MAPQ value present in column 5 depends on the alignment software used. For now, I am using 1 as it is what RNAbio.org uses with HISAT2 as the aligner.
 - ```--type``` Specifies the feature type (3rd column in GFF file) to be used. (default, suitable for RNA-Seq and Ensembl GTF files: exon)
 - ```--idattr``` The feature ID used to identify the counts in the output table. The default, suitable for RNA-SEq and Ensembl GTF files, is gene_id.
+- ```-n``` Number of threads to use. Each file uses 1 thread. Use as many as you can spare.
 
 Example command:
 ```
-htseq-count --order pos --mode intersection-strict --stranded no --minaqual 1 --type exon --idattr gene_id /home/user/bioinformatics/BP_PRJNA496042/alignments/Control_1.bam /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf > /home/user/bioinformatics/BP_PRJNA496042/alignments/expression/htseq_counts/Control_1_gene.tsv
+htseq-count -n 24 --order pos --mode intersection-strict --stranded no --minaqual 1 --type exon --idattr gene_id /home/user/bioinformatics/BP_PRJNA496042/alignments/Control_1.bam /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf > /home/user/bioinformatics/BP_PRJNA496042/alignments/expression/htseq_counts/Control_1_gene.tsv
 ```
 
-There seems to be a fair amount of inconsistency around how different aligners (this pipeline uses HISAT2 currently) actually generate the MAPQ values for each alignment. This is an important consideration for this step because setting the ```--minaqual``` flag to a value this is too strict or lenient can lead to improper interpretation of results. 
+There seems to be a fair amount of inconsistency around how different aligners (this pipeline uses HISAT2 currently) actually generate the MAPQ values for each alignment. This is an important consideration for this step because setting the ```--minaqual``` flag to a value that is too strict or lenient can lead to improper interpretation of results. 
 
 # Exploratory data analysis
 
