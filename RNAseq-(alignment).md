@@ -48,21 +48,25 @@ The same steps as the pre-alignment QC repeated after alignment.
 
 This step with either generate normalized counts with StringTie or raw counts with HTseq.
 
-### 12.) [Differential expression (DE)](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#differential-expression)
+### 12.) [Exploratory data analysis](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#exploratory-data-analysis)
+
+Includes clustering of some kinda and PCA plot generation to visualize.
+
+### 13.) [Differential expression (DE)](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#differential-expression)
 
 At the moment, the pipeline primarily uses Ballgown. But edgeR, DESeq2, limma and probably others can be used as well.
 
 Starting at this step, it appears iDEP covers what comes next. 
 
-### 13.) [DE visualization](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#de-visualization)
+### 14.) [DE visualization](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#de-visualization)
 
 This step also currently assumes Ballgown usage. But edgeR or another package might be better ultimately.
 
-### 14.) [Batch correction](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#batch-correction)
+### 15.) [Batch correction](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#batch-correction)
 
 This step might be better placed before DE or even expression analysis, not sure yet. Need to refine this section of the pipeline as well.
 
-### 15.) [Pathway analysis](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#pathway-analysis)
+### 16.) [Pathway analysis](https://github.com/sclayton33/bioinformatics/wiki/RNAseq-(alignment)#pathway-analysis)
 
 Done using GAGE currently.
 
@@ -227,6 +231,8 @@ htseq-count --order pos --mode intersection-strict --stranded no --minaqual 1 --
 ```
 
 There seems to be a fair amount of inconsistency around how different aligners (this pipeline uses HISAT2 currently) actually generate the MAPQ values for each alignment. This is an important consideration for this step because setting the ```--minaqual``` flag to a value this is too strict or lenient can lead to improper interpretation of results. 
+
+# Exploratory data analysis
 
 # Differential expression
 
