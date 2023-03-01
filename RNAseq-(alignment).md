@@ -226,7 +226,7 @@ Use the ```exons.tsv``` and ```splicesites.tsv``` to build the HISAT2 index file
 - The output in the last section of the command should be the same name as the reference genome minus the .fa. HISAT2 will add .X.ht2 as a suffix, the ```X``` being a number.
 
 ```
-hisat2-build -p 24 --ss ~/bioinformatics/reference_genomes/GRCm38/splicesites.tsv --exon ~/bioinformatics/reference_genomes/GRCm38/exons.tsv ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.fa ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly
+hisat2-build ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.fa -p 24 --ss ~/bioinformatics/reference_genomes/GRCm38/splicesites.tsv --exon ~/bioinformatics/reference_genomes/GRCm38/exons.tsv ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly
 ```
 
 # Check strandedness
