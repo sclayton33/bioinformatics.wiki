@@ -345,7 +345,61 @@ I also have a bash script written for this that automates the process and adds t
 
 ### Download .fa files with adapter sequences for your platform.
 
-The file you need will vary, but Illumina is a common one.
+The file you need will vary, but Illumina is a common platform. It can be downloaded with the following command:
+
+```
+wget http://genomedata.org/rnaseq-tutorial/illumina_multiplex.fa
+```
+
+It is easiest to store it in the reference genome directory. 
+
+Change to project directory, then make a directory for the trimmed reads: ```mkdir trimmed```.
+
+### Use flexbar to remove adapter sequences and trim reads. 
+
+Different flags are shown below.
+
+- ```--adapter-min-overlap 7``` requires a minimum of 7 bases to match the adapter
+- ```--adapter-trim-end RIGHT``` uses a trimming strategy to remove the adapter from the 3 prime or RIGHT end of the read
+- ```--max-uncalled 300``` allows as many as 300 uncalled or N bases (MiSeq read lengths can be 300bp)
+- ```--min-read-length``` the minimum read length allowed after trimming is 25bp.
+- ```--threads 24``` use 24 threads
+- ```--zip-output GZ``` the input FASTQ files are gzipped so we will output gzipped FASTQ to save space.
+- ```--adapters``` define the path to the adapter FASTA file to trim
+- ```--reads``` define the path to the read 1 FASTQ file of reads
+- ```--reads2``` define the path to the read 2 FASTQ file of reads
+- ```--target``` a base path for the output files. The program will output _1.fastq.gz and _2.fastq.gz, for read 1 and read 2 respectively.
+- ```--pre-trim-left``` trim a fixed number of bases at left read end. For example, to trim 5 bases at the left side of reads: --pre-trim-left 5
+- ```--pre-trim-right``` trim a fixed number of bases at right read end. For example, to trim 5 bases at the right side of reads: --pre-trim-right 5
+- ```--pre-trim-phred``` trim based on phred quality value to deal with higher error rates towards the end of reads. For example, to trim the 3 prime end until quality offset value 30 or higher is reached, specify: --pre-trim-phred 30.
+
+Typically we will trim 13 bases to the left, where there tends to be inconsistency in the base distribution. You can visualize this in the FastQC reports for each read. You can look at them to better adjust the number of based to trim and if you trim from the left or the right.
+
+First you will need to export the library path environment or add it to your PATH.
+
+```
+export LD_LIBRARY_PATH=/home/user/bioinformatics/flexbar-3.5.0-linux:$LD_LIBRARY_PATH
+```
+An example command is shown below:
+
+```
+/home/user/bioinformatics/flexbar-3.5.0-linux/flexbar --adapter-min-overlap 7 --adapter-trim-end RIGHT --adapters /home/user/bioinformatics/reference_genomes/GRCm38/illumina_multiplex.fa --pre-trim-left 13 --max-uncalled 300 --min-read-length 25 --threads 24 --zip-output GZ --reads /home/user/bioinformatics/Paper_2023/FC1_001.read1.fastq.gz --reads2 /home/user/bioinformatics/Paper_2023/FC1_001.read2.fastq.gz --target /home/user/bioinformatics/Paper_2023/trimmed/FC1_001
+```
+
+### FastQC & MultiQC
+
+Perform these QC steps again to evaluate the effects of trimming the reads.
+
+In the directory where the trimmed reads are:
+
+```
+fastqc -t 24 *.fastq.gz && multiqc .
+```
+Clean up the directory by moving the reports into their own folder:
+
+```
+mkdir fastqc && mv *fastqc* fastqc
+```
 
 # Alignment with HISAT2
 
@@ -396,6 +450,10 @@ htseq-count --format bam --order pos --mode intersection-strict --stranded rever
 There seems to be a fair amount of inconsistency around how different aligners (this pipeline uses HISAT2 currently) actually generate the MAPQ values for each alignment. This is an important consideration for this step because setting the ```--minaqual``` flag to a value that is too strict or lenient can lead to improper interpretation of results. This [site](https://sequencing.qcfail.com/articles/mapq-values-are-really-useful-but-their-implementation-is-a-mess/) offers some insight on what setting could be a starting point for ```--minaqual```, that being 40. But, performing QC and visualization of the MAPQ value distribution in the BAM files is best to identify a cutoff that would exclude the low quality reads and include most of the high quality reads.
 
 # Exploratory data analysis
+
+### Hierarchical clustering
+
+### K-means clustering
 
 ### Principal component analysis
 
