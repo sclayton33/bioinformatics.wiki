@@ -439,7 +439,7 @@ hisat2 -p 24 --rg-id Control_1 --rg SM:Control --rg LB:Control_Lib --rg PL:ILLUM
 ```
 ### Convert SAM files to BAM files
 
-- ```@ 24``` is the number of threads to use.
+- ```-@ 24``` is the number of threads to use.
 
 ```
 cd /home/user/bioinformatics/Project/alignments
