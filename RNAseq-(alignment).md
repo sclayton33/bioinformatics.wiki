@@ -209,13 +209,13 @@ cd /home/user/bioinformatics/hisat2
 Extract splice sites from the reference annotations.
 
 ```
-./hisat2_extract_splice_sites.py ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf > ~/bioinformatics/reference_genomes/GRCm38/splicesites.tsv
+./hisat2_extract_splice_sites.py /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.gtf > /home/user/bioinformatics/reference_genomes/GRCm39/splicesites.tsv
 ```
 
 Extract exons from the reference annotations.
 
 ```
-./hisat2_extract_exons.py ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf > ~/bioinformatics/reference_genomes/GRCm38/exons.tsv
+./hisat2_extract_exons.py /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.gtf > ~/bioinformatics/reference_genomes/GRCm39/exons.tsv
 ```
 
 Use the ```exons.tsv``` and ```splicesites.tsv``` to build the HISAT2 index files.
@@ -226,7 +226,7 @@ Use the ```exons.tsv``` and ```splicesites.tsv``` to build the HISAT2 index file
 - The output in the last section of the command should be the same name as the reference genome minus the .fa. HISAT2 will add .X.ht2 as a suffix, the ```X``` being a number.
 
 ```
-hisat2-build ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.fa -p 24 --ss ~/bioinformatics/reference_genomes/GRCm38/splicesites.tsv --exon ~/bioinformatics/reference_genomes/GRCm38/exons.tsv ~/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly
+hisat2-build /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.fa -p 24 --ss /home/user/bioinformatics/reference_genomes/GRCm39/splicesites.tsv --exon /home/user/bioinformatics/reference_genomes/GRCm39/exons.tsv /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly
 ```
 
 # Check strandedness
@@ -242,15 +242,15 @@ Convert the reference annotations .gtf to .genePred.
 Change to location of gtfToGenePred, ```cd /home/user/bioinformatics/gtfToGenePred```. Provide the location of the gtf file and name the .genePred file the same as the .gtf.
 
 ```
-./gtfToGenePred /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.genePred
+./gtfToGenePred /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.gtf /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.genePred
 ```
 
 Convert .genePred to .bed12.
 
-Change to location of genePredToBed, ```cd /home/user/bioinformatics/genePredToBed```. Provide the location of the .genePred file and name the .bed12 file the same.
+Change to the location of genePredToBed, ```cd /home/user/bioinformatics/genePredToBed```. Provide the location of the .genePred file and name the .bed12 file the same.
 
 ```
-./genePredToBed /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.genePred /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.bed12
+./genePredToBed /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.genePred /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.bed12
 ```
 
 Use bedtools to create fasta index from .gtf annotations file.
@@ -263,19 +263,19 @@ Use bedtools to create fasta index from .gtf annotations file.
 - ```-fo``` Fasta output file. Name as ```reference_genome.transcripts.fa```.
 
 ```
-bedtools getfasta -fi /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.fa -bed /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.bed12 -s -split -name -fo /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.transcripts.fa
+bedtools getfasta -fi /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.fa -bed /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.bed12 -s -split -name -fo /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.transcripts.fa
 ```
 
 Clean up the header lines of the transcript file. Change file paths accordingly.
 
 ```
-cat /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.transcripts.fa | perl -ne 'if($_ =~/^\>\S+\:\:(ERCC\-\d+)\:.*/){print ">$1\n"}elsif ($_ =~/^\>(\S+)\:\:.*/){print ">$1\n"}else{print $_}' > /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.transcripts.clean.fa
+cat /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.transcripts.fa | perl -ne 'if($_ =~/^\>\S+\:\:(ERCC\-\d+)\:.*/){print ">$1\n"}elsif ($_ =~/^\>(\S+)\:\:.*/){print ">$1\n"}else{print $_}' > /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.transcripts.clean.fa
 ```
 
 Add in transcript_id field to .gtf file. Change file paths accordingly.
 
 ```
-awk '{ if ($0 ~ "transcript_id") print $0; else print $0" transcript_id \"\";"; }' /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102.gtf > /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102_tidy.gtf
+awk '{ if ($0 ~ "transcript_id") print $0; else print $0" transcript_id \"\";"; }' /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.gtf > /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109_tidy.gtf
 ```
 
 ### Determine the strandedness
@@ -300,7 +300,7 @@ Run the check_strandedness command.
 - ```--reads_2``` Path to read 2.
 
 ```
-check_strandedness --gtf /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.102_tidy.gtf --transcripts /home/user/bioinformatics/reference_genomes/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.transcripts.clean.fa --reads_1 /home/user/bioinformatics/PyMT_Paper_2023/Pistilli_P11B_FC1_S1_L001_R1_001.fastq.gz --reads_2 /home/user/bioinformatics/PyMT_Paper_2023/Pistilli_P11B_FC1_S1_L001_R2_001.fastq.gz
+check_strandedness --gtf /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109_tidy.gtf --transcripts /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.transcripts.clean.fa --reads_1 /home/user/bioinformatics/Project/Control_1.read1.fastq.gz --reads_2 /home/user/bioinformatics/Project/Control_1.read2.fastq.gz
 ```
 
 The output will be in the terminal. It should say what the strandedness likely is on the last line, something like ```Data is likely RF/fr-firststrand```. This is the strandedness and you will need it to set other strand settings accordingly in downstream programs. More info on strandedness can be found [here](https://rnabio.org/module-09-appendix/0009/12/01/StrandSettings/).
@@ -383,7 +383,7 @@ export LD_LIBRARY_PATH=/home/user/bioinformatics/flexbar-3.5.0-linux:$LD_LIBRARY
 An example command is shown below:
 
 ```
-/home/user/bioinformatics/flexbar-3.5.0-linux/flexbar --adapter-min-overlap 7 --adapter-trim-end RIGHT --adapters /home/user/bioinformatics/reference_genomes/GRCm38/illumina_multiplex.fa --pre-trim-left 13 --max-uncalled 300 --min-read-length 25 --threads 24 --zip-output GZ --reads /home/user/bioinformatics/Paper_2023/FC1_001.read1.fastq.gz --reads2 /home/user/bioinformatics/Paper_2023/FC1_001.read2.fastq.gz --target /home/user/bioinformatics/Paper_2023/trimmed/FC1_001
+/home/user/bioinformatics/flexbar-3.5.0-linux/flexbar --adapter-min-overlap 7 --adapter-trim-end RIGHT --adapters /home/user/bioinformatics/reference_genomes/GRCm38/illumina_multiplex.fa --pre-trim-left 13 --max-uncalled 300 --min-read-length 25 --threads 24 --zip-output GZ --reads /home/user/bioinformatics/Project/Control_1.read1.fastq.gz --reads2 /home/user/bioinformatics/Project/Control_1.read2.fastq.gz --target /home/user/bioinformatics/Paper_2023/trimmed/Control_1
 ```
 
 ### FastQC & MultiQC
@@ -391,6 +391,10 @@ An example command is shown below:
 Perform these QC steps again to evaluate the effects of trimming the reads.
 
 In the directory where the trimmed reads are:
+
+```
+cd /home/user/bioinformatics/Project/trimmed
+```
 
 ```
 fastqc -t 24 *.fastq.gz && multiqc .
@@ -410,7 +414,7 @@ The outputs after running HISAT2 will be a SAM file for each data set.
 Options for HISAT2 include:
 
 - ```-p 24``` tells HISAT2 to use 24 threads for bowtie alignments.
-- ```--rna-strandness``` specifies strandness of RNAseq library. Can be ```R/RF```, ```F/FR```, or not included for unstranded data. Refer [here](https://rnabio.org/module-09-appendix/0009/12/01/StrandSettings/) for list of settings.
+- ```--rna-strandness``` specifies strandness of RNAseq library. Can be ```R or RF```, ```F or FR```, or not included for unstranded data. Refer [here](https://rnabio.org/module-09-appendix/0009/12/01/StrandSettings/) for list of settings.
 - ```--rg-id $ID``` specifies a read group ID that is a unique identifier.
 - ```--rg SM:$SAMPLE_NAME``` specifies a read group sample name. This together with rg-id will allow you to determine which reads came from which sample in the merged bam later on.
 - ```--rg LB:$LIBRARY_NAME``` specifies a read group library name. This together with rg-id will allow you to determine which reads came from which library in the merged bam later on.
@@ -487,13 +491,19 @@ This step is also not strictly necessary, but usage is described for reference. 
 
 Make a new directory for the readcounts.
 
-```cd /home/user/bioinformatics/Project/alignments```
+```
+cd /home/user/bioinformatics/Project/alignments
+```
 
-```mkdir bam_readcount && cd bam_readcount```
+```
+mkdir bam_readcount && cd bam_readcount
+```
 
 Create a faidx index for use with samtools mpileup. The below command will create the .fai file in the same dir as the .fa file.
 
-```samtools faidx /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.fa```
+```
+samtools faidx /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.fa
+```
 
 Run mpileup on a region of interest (ROI). Include the path to each merged BAM file.
 
@@ -507,7 +517,9 @@ The output will only exist in the terminal. As per the tutorial, "Each line cons
 
 In the ```bam_readcount``` directory, create a bed file with the variant position on the desired chromosome. The sequence below corresponds to PPARGC1A.
 
-```echo "5 51452249 52118058" > snvs.bed```
+```
+echo "5 51452249 52118058" > snvs.bed
+```
 
 Now we can run ```bam-readcount``` on each BAM file, one command for each.
 
@@ -643,7 +655,6 @@ cat /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.r
 ```
 mv /home/user/bioinformatics/reference_genomes/GRCm39/tmp.txt /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.ref_flat.txt
 ```
-
 #### Run CollectRnaSeqMetrics
 
 Go to the directory with your alignments.
