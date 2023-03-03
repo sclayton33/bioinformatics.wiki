@@ -403,11 +403,347 @@ mkdir fastqc && mv *fastqc* fastqc
 
 # Alignment with HISAT2
 
+For more details on HISAT2, refer to the [manual on Github](http://daehwankimlab.github.io/hisat2/manual/). In short, HISAT2 will align your reads to the reference genome, matching them to their gene of origin.
+
+The outputs after running HISAT2 will be a SAM file for each data set.
+
+Options for HISAT2 include:
+
+- ```-p 24``` tells HISAT2 to use 24 threads for bowtie alignments.
+- ```--rna-strandness``` specifies strandness of RNAseq library. Can be ```R/RF```, ```F/FR```, or not included for unstranded data. Refer [here](https://rnabio.org/module-09-appendix/0009/12/01/StrandSettings/) for list of settings.
+- ```--rg-id $ID``` specifies a read group ID that is a unique identifier.
+- ```--rg SM:$SAMPLE_NAME``` specifies a read group sample name. This together with rg-id will allow you to determine which reads came from which sample in the merged bam later on.
+- ```--rg LB:$LIBRARY_NAME``` specifies a read group library name. This together with rg-id will allow you to determine which reads came from which library in the merged bam later on.
+- ```--rg PL:ILLUMINA``` specifies a read group sequencing platform.
+- ```--rg PU:$PLATFORM_UNIT``` specifies a read group sequencing platform unit. Typically this consists of FLOWCELL-BARCODE.LANE
+- ```--dta``` Reports alignments tailored for transcript assemblers.
+- ```-x /path/to/hisat2/index``` The HISAT2 index filename prefix (minus the trailing .X.ht2) built earlier including splice sites and exons.
+- ```-1 /path/to/read1.fastq.gz``` The read 1 FASTQ file, optionally gzip(.gz) or bzip2(.bz2) compressed.
+- ```-2 /path/to/read2.fastq.gz``` The read 2 FASTQ file, optionally gzip(.gz) or bzip2(.bz2) compressed.
+- ```-U /path/to/unstranded.fastq.gz``` If data is unstranded, provide link to FASTQ or .gz version here.
+- ```-S /path/to/output.sam``` The output SAM format text file of alignments.
+   
+Create an alignment folder for the outputs.
+
+```
+cd /home/user/bioinformatics/Project && mkdir -p alignments && cd alignments
+```
+Run HISAT2 using the **trimmed** reads. An example command is below.
+
+```
+hisat2 -p 24 --rg-id Control_1 --rg SM:Control --rg LB:Control_Lib --rg PL:ILLUMINA -x /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly --rna-strandness RF --dta -1 /home/user/bioinformatics/Projects/trimmed/Control_1.read1.fastq.gz -2 /home/user/bioinformatics/Projects/trimmed/Control_1.read2.fastq.gz -S /home/user/bioinformatics/Projects/trimmed/Control_1.sam
+```
+### Convert SAM files to BAM files
+
+- ```@ 24``` is the number of threads to use.
+
+```
+cd /home/user/bioinformatics/Project/alignments
+```
+Run samtools sort on the SAM files to produce position sorted BAM files.
+
+```
+samtools sort -@ 24 -o Control_1.bam Control_1.sam
+```
+The SAM files are very large and will take up hundreds of gigs, so run ```rm -f *.sam``` in the alignments directory after **ALL** SAM files are converted.
+
+### Merge all BAM files with Picard
+
+Other tools such as ```samtools merge``` and ```bamtools merge``` can also achieve this. 
+
+Picard will take multiple ```-INPUT``` flags, one for each BAM file to merge. You will need to run one command for each group of sample reads (i.e., control, experimental).
+
+```
+java -Xmx2g -jar /home/user/bioinformatics/picard.jar MergeSamFiles -OUTPUT /home/user/bioinformatics/Project/alignments/CONTROL.bam -INPUT /home/user/bioinformatics/Project/alignments/Control_1.bam -INPUT /home/user/bioinformatics/Project/alignments/Control_2.bam -INPUT /home/user/bioinformatics/Project/alignments/Control_3.bam -INPUT /home/user/bioinformatics/Project/alignments/Control_4.bam
+```
+
 # Integrative Genomics Viewer (IGV)
+
+This section is not strictly necessary for the overall processing of your RNA-seq data, but is useful for visualizing the aligned reads. The long version of the tutorial can be found [here](https://rnabio.org/assets/module_2/IGV_Tutorial_Long_BroadInstitute.pdf).
+
+### Index BAM files
+
+Before you can view the alignments in IGV, each BAM file needs to be indexed. You can change to the alignments directory and index all the BAM files with one command. Index all of them as they will be needed for RSeQC.
+
+```
+cd /home/user/bioinformatics/Project/alignments
+```
+
+```
+find *.bam -exec echo samtools index {} \; | sh
+```
+### Run IGV
+
+IGV can be ran from any location via command line by just providing the directory.
+
+```
+/home/user/bioinformatics/IGV_Linux_2.15.4/igv.sh
+```
+Load in the BAM files of interest, such as the merged BAM files. Make sure to use the same reference genome version as alignment.
 
 # BAM read counting
 
+This step is also not strictly necessary, but usage is described for reference. [Python tutorial for bam-readcount](https://github.com/genome/bam-readcount/tree/master/tutorial).
+
+Make a new directory for the readcounts.
+
+```cd /home/user/bioinformatics/Project/alignments```
+
+```mkdir bam_readcount && cd bam_readcount```
+
+Create a faidx index for use with samtools mpileup. The below command will create the .fai file in the same dir as the .fa file.
+
+```samtools faidx /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.fa```
+
+Run mpileup on a region of interest (ROI). Include the path to each merged BAM file.
+
+- ```-f``` path to reference genome fasta file.
+- ```-r``` region of interest in the format ```chr:start-end```.
+
+```
+samtools mpileup -f /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.fa -r 5:51452249-52118058 /home/user/bioinformatics/Project/alignments/CONTROL.bam /home/user/bioinformatics/Project/alignments/PDX.bam
+```
+The output will only exist in the terminal. As per the tutorial, "Each line consists of chromosome, 1-based coordinate, reference base, the number of reads covering the site, read bases and base qualities. At the read base column, a dot stands for a match to the reference base on the forward strand, a comma for a match on the reverse strand, ```ACGTN``` for a mismatch on the forward strand and ```acgtn``` for a mismatch on the reverse strand. A pattern ```\+[0-9]+[ACGTNacgtn]+``` indicates there is an insertion between this reference position and the next reference position. The length of the insertion is given by the integer in the pattern, followed by the inserted sequence. [mpileup docs](http://samtools.sourceforge.net/mpileup.shtml).
+
+In the ```bam_readcount``` directory, create a bed file with the variant position on the desired chromosome. The sequence below corresponds to PPARGC1A.
+
+```echo "5 51452249 52118058" > snvs.bed```
+
+Now we can run ```bam-readcount``` on each BAM file, one command for each.
+
+- ```-l``` path to .bed file with ROI.
+- ```-f``` path to reference genome fasta file.
+
+```
+/home/user/bioinformatics/bam-readcount/build/bin/bam-readcount -l /home/user/bioinformatics/Project/alignments/bam_readcount/snvs.bed -f /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.fa /home/user/bioinformatics/Project/alignments/CONTROL.bam 2>/dev/null 1>/home/user/bioinformatics/Projects/alignments/bam_readcount/CONTROL_bam-readcounts.txt
+```
+You can pipe the readcounts file to a perl script to parse the read counts for each base.
+
+```perl
+cat /home/user/bioinformatics/Projects/alignments/bam_readcount/CONTROL_bam-readcounts.txt | perl -ne '
+    @data = split("\t", $_);
+    $Acount += (split(":", $data[5]))[1];
+    $Ccount += (split(":", $data[6]))[1];
+    $Gcount += (split(":", $data[7]))[1];
+    $Tcount += (split(":", $data[8]))[1];
+    END {
+        print "CONTROL Counts\tA: $Acount\tC: $Ccount\tT: $Tcount\tG: $Gcount\n";
+    }
+'
+```
+The output should look something like below.
+
+```
+CONTROL Counts  A: 233390       C: 164461       T: 239539       G: 168491
+```
+
 # Post-alignment QC
+
+Use samtools to view the format of the alignment bam files.
+
+```
+samtools view /home/user/bioinformatics/Project/alignments/CONTROL.bam | head | column -t | less -S
+```
+
+You can add additional filtering flags to the samtools command. [This useful guide explains all of them](https://broadinstitute.github.io/picard/explain-flags.html). ```-f``` are required flags and ```-F``` are filtering flags.
+
+Look for alignments that are only for 'PCR or optical duplicates'.
+
+```
+samtools view -f 1024 /home/user/bioinformatics/Project/alignments/CONTROL.bam | head
+```
+
+Output: it should be nothing since there likely are no alignments for 'PCR or optical duplicates'.
+
+The command ```samtools flagstat``` can provide a summary of the alignments.
+
+```
+mkdir -p /home/user/bioinformatics/Projects/alignments/flagstat
+```
+
+```
+cd /home/user/bioinformatics/Projects/alignments
+```
+
+You can create a flagstat file for each BAM file in one command.
+
+```
+find *.bam -exec echo samtools flagstat {} \> flagstat/{}.flagstat \; | sh
+```
+### FastQC on BAM files
+
+From your alignment directory (where the bam files are).
+
+```
+mkdir /home/user/bioinformatics/Project/alignments/fastqc
+```
+
+```
+cd /home/user/bioinformatics/Project/alignments
+```
+
+```
+fastqc -t 24 *.bam
+```
+
+Clean up the current directory and move the reports into the fastqc folder.
+
+```
+mv *fastqc* fastqc
+```
+
+### Picard
+
+Using Picard we can generate metrics and figures that express the quality of our RNA-seq data.
+
+#### Preparation for CollectRnaSeqMetrics
+
+This step should only need to be done once per reference genome, so you can skip this section if it has been done.
+
+We first need to create input files for Picard based on the reference genome so it can properly run the function CollectRnaSeqMetrics.
+
+```
+java -jar /home/user/bioinformatics/picard.jar CreateSequenceDictionary -R /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.fa -O /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.dict
+```
+
+Create a bed file of the location of ribosomal sequences in our reference (first extract from the .gtf then convert to .bed). Note that here we pull all the "rrna" transcripts from the .gtf.
+
+```
+grep --color=none -i -P "rrna" /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.gtf > /home/user/bioinformatics/reference_genomes/GRCm39/ref_ribosome.gtf
+```
+
+Note: ```gff2bed``` is part of BEDOPS. Run the script directly from the bedops/bin folder. You may need to add the /bin folder to your path variable ```export PATH="$PATH:/home/user/bioinformatics/bedops_linux_x86_64-v2.4.40/bin"```, otherwise convert2bed may not be found.
+
+```
+cd /home/user/bioinformatics/bedops_linux_x86_64-v2.4.40/bin
+```
+
+```
+gff2bed < /home/user/bioinformatics/reference_genomes/GRCm39/ref_ribosome.gtf > /home/user/bioinformatics/reference_genomes/GRCm39/ref_ribosome.bed
+```
+
+Create interval list file to identify the location of the ribosomal sequences in the reference
+
+```
+java -jar /home/user/bioinformatics/picard.jar BedToIntervalList -I /home/user/bioinformatics/reference_genomes/GRCm39/ref_ribosome.bed -O /home/user/bioinformatics/reference_genomes/GRCm39/ref_ribosome.interval_list -SD //home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.dna.primary_assembly.dict
+```
+
+Create genePred file for the reference transcriptome. No it's not a typo, gtfToGenePred is the name of the binary.
+
+```
+/home/user/bioinformatics/gtfToGenePred/gtfToGenePred -genePredExt /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.gtf /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.ref_flat.txt
+```
+
+Reformat the genePred file.
+
+```
+cat /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.ref_flat.txt | awk '{print $12"\t"$0}' | cut -d$'\t' -f1-11 > /home/user/bioinformatics/reference_genomes/GRCm39/tmp.txt
+```
+
+```
+mv /home/user/bioinformatics/reference_genomes/GRCm39/tmp.txt /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.ref_flat.txt
+```
+
+#### Run CollectRnaSeqMetrics
+
+Go to the directory with your alignments.
+
+```
+cd /home/user/bioinformatics/Projects/alignments && mkdir picard
+```
+Run CollectRnaSeqMetrics on every BAM file.
+
+- ```REF_FLAT``` path to .ref_flat.txt file created above.
+- ```STRAND``` set this accordingly based on the strandedness of your data. RF/fr-firststrand stranded (dUTP) = ```SECOND_READ_TRANSCRIPTION_STRAND```, FR/fr-secondstrand stranded (Ligation) = ```FIRST_READ_TRANSCRIPTION_STRAND```, Unstranded = ```NONE```.
+- ```RIBOSOMAL_INTERVALS``` path to ribosomal interval list file created above.
+
+```
+find *.bam -exec echo java -jar /home/user/bioinformatics/picard.jar CollectRnaSeqMetrics I={} O=picard/{}.RNA_Metrics REF_FLAT=/home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.ref_flat.txt STRAND=NONE RIBOSOMAL_INTERVALS=/home/user/bioinformatics/reference_genomes/GRCm38/ref_ribosome.interval_list \; | sh
+```
+### RSeQC
+
+Another tool for generating RNA-seq QC reports.
+
+You will need
+- aligned bam files
+- index file for each bam file (this is why you index all of them in the IGV step)
+- transcript bed file (in bed12 format)
+
+The next two steps have likely already been done, skip if so.
+
+Convert the reference .gtf to genePred.
+
+```
+gtfToGenePred /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.gtf /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.genePred
+```
+Convert the genePred to bed12.
+
+```
+genePredToBed /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.genePred /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.bed12
+```
+### geneBody_coverage.py
+
+Go back to the alignment directory. Make sure the bioinformatics env is active, ```conda activate bioinformatics```. One command will be needed for each group.
+
+```
+cd /home/user/bioinformatics/Projects/alignments && mkdir rseqc
+```
+- ```-i``` input BAM file names, comma separated. Doesn't always work, try passing directory to .txt file with path to each BAM file on each line.
+- ```-r``` path to .bed12 file.
+- ```-o``` assumes current directory where ```rseqc``` folder is located, then name of group.
+
+```
+geneBody_coverage.py -i Control_1.bam, Control_2.bam, Control_3.bam, Control_4.bam -r /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.bed12 -o rseqc/CONTROL
+```
+### Other functions
+
+The following commands should also be run from the alignment directory.
+
+```
+cd /home/user/bioinformatics/Project/alignments
+```
+
+```
+find *.bam -exec echo inner_distance.py -i {} -r /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.bed12 -o rseqc/{} \; | sh
+```
+
+```
+find *.bam -exec echo junction_annotation.py -i {} -r /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.bed12 -o rseqc/{} \; | sh
+```
+
+```
+find *.bam -exec echo junction_saturation.py -i {} -r /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.bed12 -o rseqc/{} \; | sh
+```
+
+```
+find *.bam -exec echo read_distribution.py -i {} -r /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.bed12 \> rseqc/{}.read_dist.txt \; | sh
+```
+
+```
+find *.bam -exec echo RNA_fragment_size.py -i {} -r /home/user/bioinformatics/reference_genomes/GRCm39/Mus_musculus.GRCm39.109.bed12 \> rseqc/{}.frag_size.txt \; | sh
+```
+
+```
+find *.bam -exec echo bam_stat.py -i {} \> {}.bam_stat.txt \; | sh
+```
+
+```
+rm -f log.txt
+```
+
+### MultiQC
+
+Now we will compile a multiQC report from all of the QC done above.
+
+In the alignment directory 
+
+```
+cd /home/user/bioinformatics/Project/alignments
+```
+
+```
+multiqc ./
+```
 
 # Expression analysis
 
